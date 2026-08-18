@@ -1,0 +1,175 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard – Patient Monitoring System{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h4 class="fw-bold mb-0">Welcome, {{ session.full_name }}</h4>
+      <p class="text-muted mb-0">Live overview of patients and vitals</p>
+    </div>
+    <div class="text-end">
+      <span class="badge bg-light text-dark border" id="lastUpdated">Updated just now</span>
+      <div class="form-check form-switch d-inline-block ms-2 align-middle">
+        <input class="form-check-input" type="checkbox" id="autoRefreshToggle" checked>
+        <label class="form-check-label small text-muted" for="autoRefreshToggle">Auto-refresh (30s)</label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Summary cards -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="card shadow-sm stat-card">
+        <div class="card-body">
+          <div class="stat-value text-primary">{{ total_patients }}</div>
+          <div class="stat-label">Total Patients</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card shadow-sm stat-card {% if active_critical > 0 %}border-danger{% endif %}">
+        <div class="card-body">
+          <div class="stat-value text-danger">{{ active_critical }}</div>
+          <div class="stat-label">Critical Alerts</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card shadow-sm stat-card {% if active_warning > 0 %}border-warning{% endif %}">
+        <div class="card-body">
+          <div class="stat-value text-warning">{{ active_warning }}</div>
+          <div class="stat-label">Warning Alerts</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card shadow-sm stat-card">
+        <div class="card-body">
+          <div class="stat-value text-success">{{ readings_today }}</div>
+          <div class="stat-label">Readings Today</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Active alerts -->
+    <div class="col-lg-5">
+      <div class="card shadow-sm h-100">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+          <h6 class="mb-0 fw-bold">Active Alerts</h6>
+          <a href="{{ url_for('alerts_page') }}" class="small">View all</a>
+        </div>
+        <div class="list-group list-group-flush">
+          {% for a in recent_alerts %}
+          <div class="list-group-item">
+            <div class="d-flex justify-content-between align-items-start">
+              <div>
+                <span class="badge {% if a.severity == 'critical' %}bg-danger{% else %}bg-warning text-dark{% endif %} mb-1">
+                  {{ a.severity|upper }}
+                </span>
+                <div class="fw-semibold">
+                  <a href="{{ url_for('patient_detail', patient_id=a.patient_id) }}">{{ a.patient_name }}</a>
+                  <span class="text-muted small">({{ a.ward }})</span>
+                </div>
+                <div class="small text-muted">{{ a.alert_type }}</div>
+                <div class="small text-muted">{{ a.created_at }}</div>
+              </div>
+              <form method="POST" action="{{ url_for('acknowledge_alert', alert_id=a.alert_id) }}">
+                <button type="submit" class="btn btn-sm btn-outline-secondary">Acknowledge</button>
+              </form>
+            </div>
+          </div>
+          {% else %}
+          <div class="list-group-item text-center text-muted py-4">No active alerts. All patients stable.</div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Patient list -->
+    <div class="col-lg-7">
+      <div class="card shadow-sm h-100">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+          <h6 class="mb-0 fw-bold">Patients</h6>
+          <a href="{{ url_for('new_patient') }}" class="btn btn-primary btn-sm">+ Register Patient</a>
+        </div>
+        <div class="card-body p-0">
+          <table class="table table-hover mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Patient</th>
+                <th>Ward</th>
+                <th>Latest Vitals</th>
+                <th>Status</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for p in patients %}
+              <tr>
+                <td>
+                  <a href="{{ url_for('patient_detail', patient_id=p.patient_id) }}" class="fw-semibold text-decoration-none">
+                    {{ p.full_name }}
+                  </a>
+                  <div class="small text-muted">{{ p.age }} yrs, {{ p.gender }}</div>
+                </td>
+                <td>{{ p.ward }}</td>
+                <td class="small">
+                  {% if p.last_vitals_time %}
+                    Temp {{ p.temperature }}°C · HR {{ p.heart_rate }} bpm<br>
+                    BP {{ p.systolic_bp }}/{{ p.diastolic_bp }}
+                  {% else %}
+                    <span class="text-muted">No readings yet</span>
+                  {% endif %}
+                </td>
+                <td>
+                  <span class="badge status-badge status-{{ p.status }}">
+                    {{ p.status|capitalize }}
+                  </span>
+                </td>
+                <td>
+                  <a href="{{ url_for('patient_detail', patient_id=p.patient_id) }}" class="btn btn-sm btn-outline-primary">View</a>
+                </td>
+              </tr>
+              {% else %}
+              <tr>
+                <td colspan="5" class="text-center text-muted py-4">
+                  No patients registered yet. <a href="{{ url_for('new_patient') }}">Register the first patient</a>.
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const toggle = document.getElementById('autoRefreshToggle');
+    const label = document.getElementById('lastUpdated');
+    let timer = null;
+
+    function startTimer() {
+      timer = setInterval(() => window.location.reload(), 30000);
+    }
+
+    if (toggle.checked) startTimer();
+
+    toggle.addEventListener('change', () => {
+      if (toggle.checked) {
+        startTimer();
+      } else if (timer) {
+        clearInterval(timer);
+      }
+    });
+
+    label.textContent = 'Updated ' + new Date().toLocaleTimeString();
+  })();
+</script>
+{% endblock %}

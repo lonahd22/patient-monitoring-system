@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}Patients – Patient Monitoring System{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">Patients</h4>
+    <a href="{{ url_for('new_patient') }}" class="btn btn-primary">+ Register Patient</a>
+  </div>
+
+  <div class="card shadow-sm">
+    <div class="card-body p-0">
+      <table class="table table-hover mb-0">
+        <thead class="table-primary">
+          <tr>
+            <th>#</th>
+            <th>Full Name</th>
+            <th>Age</th>
+            <th>Gender</th>
+            <th>Ward</th>
+            <th>Date Admitted</th>
+            <th>Latest Vitals</th>
+            <th>Status</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in patients %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td class="fw-semibold">{{ p.full_name }}</td>
+            <td>{{ p.age }}</td>
+            <td>{{ p.gender }}</td>
+            <td>{{ p.ward }}</td>
+            <td>{{ p.date_admitted }}</td>
+            <td class="small">
+              {% if p.last_vitals_time %}
+                Temp {{ p.temperature }}°C · HR {{ p.heart_rate }} bpm · BP {{ p.systolic_bp }}/{{ p.diastolic_bp }}
+              {% else %}
+                <span class="text-muted">No readings yet</span>
+              {% endif %}
+            </td>
+            <td><span class="badge status-badge status-{{ p.status }}">{{ p.status|capitalize }}</span></td>
+            <td><a href="{{ url_for('patient_detail', patient_id=p.patient_id) }}" class="btn btn-sm btn-outline-primary">View</a></td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="9" class="text-center text-muted py-4">No patients registered yet.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

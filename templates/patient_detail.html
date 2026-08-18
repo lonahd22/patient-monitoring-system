@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+{% block title %}{{ patient.full_name }} – Patient Monitoring System{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+  <div class="d-flex justify-content-between align-items-start mb-4 flex-wrap gap-2">
+    <div>
+      <h4 class="fw-bold mb-1">{{ patient.full_name }}
+        <span class="badge status-badge status-{{ status }} align-middle">{{ status|capitalize }}</span>
+      </h4>
+      <p class="text-muted mb-0">
+        {{ patient.age }} yrs · {{ patient.gender }} · Ward: {{ patient.ward }} · Admitted {{ patient.date_admitted }}
+      </p>
+    </div>
+    <a href="{{ url_for('patients') }}" class="btn btn-outline-secondary btn-sm">&larr; Back to Patients</a>
+  </div>
+
+  <div class="row g-4">
+    <!-- Record vitals -->
+    <div class="col-lg-4">
+      <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+          <h6 class="mb-0">Record Vitals</h6>
+        </div>
+        <div class="card-body">
+          <form method="POST" action="{{ url_for('record_vitals', patient_id=patient.patient_id) }}">
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Temperature (°C)</label>
+              <input type="number" step="0.1" name="temperature" class="form-control" placeholder="e.g. 37.0" required/>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Heart Rate (bpm)</label>
+              <input type="number" name="heart_rate" class="form-control" placeholder="e.g. 78" required/>
+            </div>
+            <div class="row">
+              <div class="col-6 mb-3">
+                <label class="form-label small fw-semibold">Systolic BP</label>
+                <input type="number" name="systolic_bp" class="form-control" placeholder="e.g. 120" required/>
+              </div>
+              <div class="col-6 mb-3">
+                <label class="form-label small fw-semibold">Diastolic BP</label>
+                <input type="number" name="diastolic_bp" class="form-control" placeholder="e.g. 80" required/>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Save Reading</button>
+          </form>
+          <div class="small text-muted mt-3">
+            Normal ranges: Temp 36.1–37.4°C · HR 60–100 bpm · BP 90–120 / 60–80 mmHg.
+            Readings outside these ranges automatically raise an alert.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Vitals history -->
+    <div class="col-lg-8">
+      <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white">
+          <h6 class="mb-0 fw-bold">Vitals History</h6>
+        </div>
+        <div class="card-body p-0">
+          <table class="table table-hover mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Timestamp</th>
+                <th>Temp (°C)</th>
+                <th>HR (bpm)</th>
+                <th>BP (mmHg)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for v in vitals_history %}
+              <tr>
+                <td class="small">{{ v.timestamp }}</td>
+                <td>{{ v.temperature }}</td>
+                <td>{{ v.heart_rate }}</td>
+                <td>{{ v.systolic_bp }}/{{ v.diastolic_bp }}</td>
+              </tr>
+              {% else %}
+              <tr><td colspan="4" class="text-center text-muted py-4">No vitals recorded yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Alerts history -->
+      <div class="card shadow-sm">
+        <div class="card-header bg-white">
+          <h6 class="mb-0 fw-bold">Alert History</h6>
+        </div>
+        <div class="list-group list-group-flush">
+          {% for a in alerts_history %}
+          <div class="list-group-item d-flex justify-content-between align-items-center">
+            <div>
+              <span class="badge {% if a.severity == 'critical' %}bg-danger{% else %}bg-warning text-dark{% endif %} me-2">
+                {{ a.severity|upper }}
+              </span>
+              {{ a.alert_type }}
+              <div class="small text-muted">{{ a.created_at }}</div>
+            </div>
+            {% if a.is_acknowledged %}
+              <span class="badge bg-secondary">Acknowledged</span>
+            {% else %}
+              <form method="POST" action="{{ url_for('acknowledge_alert', alert_id=a.alert_id) }}">
+                <button type="submit" class="btn btn-sm btn-outline-secondary">Acknowledge</button>
+              </form>
+            {% endif %}
+          </div>
+          {% else %}
+          <div class="list-group-item text-center text-muted py-4">No alerts for this patient.</div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

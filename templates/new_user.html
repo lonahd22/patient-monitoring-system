@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}Add Staff – Patient Monitoring System{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+  <div class="row justify-content-center">
+    <div class="col-md-6">
+      <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+          <h5 class="mb-0">Register New Staff Member</h5>
+        </div>
+        <div class="card-body p-4">
+          <form method="POST" action="{{ url_for('new_user') }}">
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Full Name</label>
+              <input type="text" name="full_name" class="form-control" placeholder="e.g. Jane Wanjiku" required/>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Username</label>
+              <input type="text" name="username" class="form-control" placeholder="e.g. jwanjiku" required/>
+              <div class="form-text">Username must be unique. Staff will use this to log in.</div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Password</label>
+              <input type="password" name="password" class="form-control" placeholder="Set a password" required/>
+            </div>
+            <div class="mb-4">
+              <label class="form-label fw-semibold">Role</label>
+              <select name="role" class="form-select">
+                <option value="nurse">Nurse / Clinical Officer</option>
+                <option value="admin">Administrator</option>
+              </select>
+            </div>
+            <div class="d-flex gap-2">
+              <button type="submit" class="btn btn-primary flex-fill">Create Account</button>
+              <a href="{{ url_for('users') }}" class="btn btn-outline-secondary flex-fill">Cancel</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

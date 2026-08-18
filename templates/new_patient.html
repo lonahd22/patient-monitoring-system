@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}Register Patient – Patient Monitoring System{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+  <div class="row justify-content-center">
+    <div class="col-md-7">
+      <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+          <h5 class="mb-0">Register New Patient</h5>
+        </div>
+        <div class="card-body p-4">
+          <form method="POST" action="{{ url_for('new_patient') }}">
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Full Name</label>
+              <input type="text" name="full_name" class="form-control" placeholder="e.g. John Mwangi" required/>
+            </div>
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label class="form-label fw-semibold">Age</label>
+                <input type="number" name="age" min="0" max="120" class="form-control" placeholder="e.g. 45" required/>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label fw-semibold">Gender</label>
+                <select name="gender" class="form-select" required>
+                  <option value="" selected disabled>Select gender</option>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                </select>
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Ward</label>
+              <input type="text" name="ward" class="form-control" placeholder="e.g. General Ward" required/>
+            </div>
+            <div class="mb-4">
+              <label class="form-label fw-semibold">Date Admitted</label>
+              <input type="date" name="date_admitted" class="form-control" required/>
+            </div>
+            <div class="d-flex gap-2">
+              <button type="submit" class="btn btn-primary flex-fill">Register Patient</button>
+              <a href="{{ url_for('patients') }}" class="btn btn-outline-secondary flex-fill">Cancel</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

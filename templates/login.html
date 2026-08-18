@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Login – Patient Monitoring System{% endblock %}
+
+{% block content %}
+<div class="login-wrapper d-flex align-items-center justify-content-center">
+  <div class="login-card card shadow">
+    <div class="card-header text-center bg-primary text-white py-4">
+      <h4 class="mb-1 fw-bold">Patient Monitoring System</h4>
+      <p class="mb-0 small">Mathare North Health Centre</p>
+    </div>
+    <div class="card-body p-4">
+      <h5 class="mb-4 text-center text-muted">Staff Login</h5>
+      <form method="POST" action="{{ url_for('login') }}">
+        <div class="mb-3">
+          <label for="username" class="form-label fw-semibold">Username</label>
+          <input
+            type="text"
+            id="username"
+            name="username"
+            class="form-control form-control-lg"
+            placeholder="Enter your username"
+            autocomplete="username"
+            required
+          />
+        </div>
+        <div class="mb-4">
+          <label for="password" class="form-label fw-semibold">Password</label>
+          <input
+            type="password"
+            id="password"
+            name="password"
+            class="form-control form-control-lg"
+            placeholder="Enter your password"
+            autocomplete="current-password"
+            required
+          />
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg w-100">
+          Login
+        </button>
+      </form>
+    </div>
+    <div class="card-footer text-center text-muted small py-3">
+      Contact your administrator if you have trouble logging in.
+    </div>
+  </div>
+</div>
+{% endblock %}

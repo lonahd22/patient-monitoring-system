@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block title %}Alerts – Patient Monitoring System{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">Alerts</h4>
+    <div class="btn-group">
+      <a href="{{ url_for('alerts_page', status='active') }}"
+         class="btn btn-sm {% if status_filter == 'active' %}btn-primary{% else %}btn-outline-primary{% endif %}">Active</a>
+      <a href="{{ url_for('alerts_page', status='all') }}"
+         class="btn btn-sm {% if status_filter == 'all' %}btn-primary{% else %}btn-outline-primary{% endif %}">All</a>
+    </div>
+  </div>
+
+  <div class="card shadow-sm">
+    <div class="card-body p-0">
+      <table class="table table-hover mb-0">
+        <thead class="table-primary">
+          <tr>
+            <th>Severity</th>
+            <th>Patient</th>
+            <th>Ward</th>
+            <th>Details</th>
+            <th>Raised</th>
+            <th>Status</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in alerts %}
+          <tr>
+            <td>
+              <span class="badge {% if a.severity == 'critical' %}bg-danger{% else %}bg-warning text-dark{% endif %}">
+                {{ a.severity|upper }}
+              </span>
+            </td>
+            <td><a href="{{ url_for('patient_detail', patient_id=a.patient_id) }}">{{ a.patient_name }}</a></td>
+            <td>{{ a.ward }}</td>
+            <td class="small">{{ a.alert_type }}</td>
+            <td class="small">{{ a.created_at }}</td>
+            <td>
+              {% if a.is_acknowledged %}
+                <span class="badge bg-secondary">Acknowledged</span>
+              {% else %}
+                <span class="badge bg-danger">Active</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if not a.is_acknowledged %}
+              <form method="POST" action="{{ url_for('acknowledge_alert', alert_id=a.alert_id) }}">
+                <button type="submit" class="btn btn-sm btn-outline-secondary">Acknowledge</button>
+              </form>
+              {% endif %}
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="7" class="text-center text-muted py-4">
+              {% if status_filter == 'active' %}No active alerts. All patients stable.{% else %}No alerts recorded yet.{% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
